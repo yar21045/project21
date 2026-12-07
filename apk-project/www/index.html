@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Экранное время</title>
+<style>
+:root{--bg:#f3f3f3;--card:#fff;--bd:#e5e5e5;--tx:#1a1a1a;--mu:#616161;--ac:#0067c0;--tr:#e6e6e6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 "Segoe UI",system-ui,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:640px;margin:0 auto;padding:22px 16px 40px}
+h1{font-size:28px;margin:0;user-select:none}
+.sub{color:var(--mu);font-size:13px;margin:2px 0 16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px}
+.tot{padding:16px 20px}.big{font-size:36px;font-weight:700}
+.chart{display:flex;align-items:flex-end;gap:14px;height:100px;margin-top:10px}
+.chart i{flex:1;background:#b3d1ee;border-radius:3px 3px 0 0;min-height:3px}
+.chart i:last-child{background:var(--ac)}
+.days{display:flex;gap:14px;color:var(--mu);font-size:11px;margin-top:4px}.days span{flex:1;text-align:center}
+h2{font-size:16px;margin:20px 4px 8px}
+.it{padding:12px 14px;margin-bottom:8px}
+.r{display:flex;align-items:center;gap:12px}
+.ic{width:36px;height:36px;border-radius:8px;color:#fff;font-weight:700;display:grid;place-items:center;flex:none}
+.nm{flex:1;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm{color:var(--mu);font-size:13px}
+.tk{height:6px;background:var(--tr);border-radius:3px;margin-top:10px;overflow:hidden}
+.tk i{display:block;height:100%;background:var(--ac);border-radius:3px}
+#ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);padding:16px;overflow:auto;z-index:9}
+#pn{max-width:520px;margin:20px auto;background:var(--bg);border-radius:10px;padding:16px}
+.er{display:flex;gap:6px;align-items:center;margin-bottom:8px;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:8px}
+input{font:inherit;border:1px solid #ccc;border-radius:6px;padding:7px;min-width:0}
+.er input:first-child{flex:1}.er input[type=number]{width:52px;text-align:center}
+button{font:inherit;border:1px solid var(--bd);background:#fff;border-radius:6px;padding:8px 14px}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+.ft{display:flex;justify-content:space-between;margin-top:12px}
+</style></head><body><main>
+<h1 id="t">Экранное время</h1><p class="sub">Это устройство · Сегодня</p>
+<div class="card tot"><div class="sub" style="margin:0">Всего за сегодня</div><div class="big" id="tot"></div>
+<div class="chart" id="ch"></div><div class="days" id="dy"></div></div>
+<h2>Приложения</h2><div id="ls"></div></main>
+<div id="ov"><div id="pn"><h2 style="margin:0 0 12px;font-size:20px">Изменить время</h2><div id="ed"></div>
+<div class="ft"><button id="ad">+ Добавить</button><button class="p" id="sv">Сохранить</button></div></div></div>
+<script>
+var DEF=[{n:"Fortnite",h:3,m:0},{n:"Chrome",h:1,m:20},{n:"Discord",h:0,m:45},{n:"Файлы",h:0,m:10}];
+var WK=[3,4,2.5,5,3,4.5],PAL=["#0067c0","#c239b3","#107c10","#d83b01","#8764b8","#00838f","#ca5010"];
+var D;try{D=JSON.parse(localStorage.getItem("st"))}catch(e){}
+if(!Array.isArray(D))D=JSON.parse(JSON.stringify(DEF));
+var $=function(i){return document.getElementById(i)};
+function fmt(x){var h=Math.floor(x/60),m=x%60;return h&&m?h+" ч "+m+" мин":h?h+" ч":m+" мин"}
+function col(n){var s=0;for(var i=0;i<n.length;i++)s+=n.charCodeAt(i);return PAL[s%PAL.length]}
+function render(){
+ var tot=D.reduce(function(s,a){return s+a.h*60+a.m},0);$("tot").textContent=fmt(tot);
+ var mx=Math.max.apply(null,D.map(function(a){return a.h*60+a.m}).concat([1]));
+ $("ls").innerHTML="";
+ D.forEach(function(a){var x=a.h*60+a.m,d=document.createElement("div");d.className="card it";
+  d.innerHTML='<div class="r"><div class="ic" style="background:'+col(a.n)+'"></div><div class="nm"></div><div class="tm">'+fmt(x)+'</div></div><div class="tk"><i style="width:'+x/mx*100+'%"></i></div>';
+  d.querySelector(".ic").textContent=(a.n.trim()[0]||"?").toUpperCase();d.querySelector(".nm").textContent=a.n;$("ls").appendChild(d)});
+ var v=WK.concat([tot/60]),m2=Math.max.apply(null,v.concat([1]));
+ $("ch").innerHTML=v.map(function(y){return'<i style="height:'+y/m2*100+'%"></i>'}).join("");
+ var nm=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],t=(new Date().getDay()+6)%7;
+ $("dy").innerHTML=v.map(function(_,j){return"<span>"+nm[(t-6+j+7)%7]+"</span>"}).join("")}
+function row(a){var d=document.createElement("div");d.className="er";
+ d.innerHTML='<input type="text"><input type="number" min="0" max="24" inputmode="numeric">ч<input type="number" min="0" max="59" inputmode="numeric">м<button>✕</button>';
+ var i=d.querySelectorAll("input");i[0].value=a.n;i[1].value=a.h;i[2].value=a.m;
+ d.querySelector("button").onclick=function(){d.remove()};$("ed").appendChild(d)}
+function openP(){$("ed").innerHTML="";D.forEach(row);$("ov").style.display="block"}
+function apply(){var o=[];document.querySelectorAll(".er").forEach(function(r){var i=r.querySelectorAll("input"),n=i[0].value.trim();
+ if(n)o.push({n:n,h:Math.max(0,Math.min(24,parseInt(i[1].value)||0)),m:Math.max(0,Math.min(59,parseInt(i[2].value)||0))})});
+ D=o;try{localStorage.setItem("st",JSON.stringify(D))}catch(e){}$("ov").style.display="none";render()}
+$("ad").onclick=function(){row({n:"Новое",h:0,m:0})};$("sv").onclick=apply;
+var tp=[];$("t").addEventListener("click",function(){var n=Date.now();tp=tp.filter(function(x){return n-x<1500});tp.push(n);if(tp.length>=3){tp=[];openP()}});
+render();
+</script></body></html>
